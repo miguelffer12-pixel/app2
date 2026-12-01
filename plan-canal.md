@@ -67,12 +67,18 @@ Personajes de un solo vídeo: se reutiliza una de estas voces cambiando la veloc
 - Opus: primer vídeo (crea el kit) y vídeos con mucho dibujo nuevo. Sonnet: vídeos que reutilizan el kit.
 - Un chat nuevo por vídeo o por tanda.
 
+## 7b. Lecciones del kit (para ahorrar tiempo)
+- Zoom: con la cámara a 1,0 los personajes se ven diminutos en el móvil. Usa 1,3–1,8 en primeros planos y no bajes de 1,0.
+- Cada vídeo termina con un remate visual distinto que paga algo del principio (vídeo 1: «PROHIBIDO TITO»; vídeo 2: «VUELVO EN 5 DÍAS»).
+- Antes de renderizar: hoja de contactos y 3–4 fotogramas a tamaño real. El render completo tarda unos 3,5 minutos.
+- Reutilizar un personaje o decorado: está en `kit/lib/` (cuaderno.js y super.js).
+
 ## 8. Cola de ideas
 
 | # | Título provisional | Sitio | Estado |
 |---|---|---|---|
 | 1 | La fuente del zoo | Zoo | Hecho (01/12/2026) |
-| 2 | La rebaja del súper (se cuela en la caja y acaba de cajero) | Supermercado | Idea |
+| 2 | El cajero del súper (la cajera se va 5 min y Tito cobra por ella) | Supermercado | Hecho (01/12/2026) |
 | 3 | El patinete eléctrico que no frena (por toda la Gran Vía) | Centro | Idea |
 | 4 | La siesta en el escaparate de la tienda de colchones | Tienda | Idea |
 | 5 | El globo de la fiesta del pueblo (se eleva atado a 200 globos) | Fiestas | Idea |

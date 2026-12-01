@@ -25,7 +25,7 @@ html,body{margin:0;padding:0;width:${W}px;height:${H}px;overflow:hidden;backgrou
 svg{display:block;position:absolute;left:0;top:0}</style></head><body><div id="c"></div></body></html>`;
 
 const codigo = [
-  fs.readFileSync(path.join(KIT, 'lib', 'cuaderno.js'), 'utf8'),
+  ...['cuaderno.js', ...fs.readdirSync(path.join(KIT, 'lib')).filter(f => f !== 'cuaderno.js' && f.endsWith('.js')).sort()].map(f => fs.readFileSync(path.join(KIT, 'lib', f), 'utf8')),
   'var T = ' + JSON.stringify(T) + ';',
   'var GUION = ' + JSON.stringify(guion) + ';',
   fs.readFileSync(path.join(vdir, 'escenas.js'), 'utf8'),

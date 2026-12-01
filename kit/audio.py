@@ -112,8 +112,51 @@ def fx_tachan():
         out[s:s + n] += acc
     return norm(out, .7)
 
+
+# ---- efectos del súper (vídeo 02) ----
+def _pitido(f=1900, d=.05, v=1.0):
+    t = tt(d); return np.sin(2 * np.pi * f * t) * np.exp(-t / .03) * v
+def fx_pip():
+    x = np.zeros(int(.12 * SR)); p = _pitido(); x[:len(p)] = p; return norm(x, .7)
+PIPS_A, PIPS_B = 2.5, .45        # misma fórmula que en escenas.js: fase = A*t + B*t^2
+def fx_pips():
+    d = 4.8; out = np.zeros(int(d * SR)); n = 1
+    while True:
+        tn = (-PIPS_A + np.sqrt(PIPS_A ** 2 + 4 * PIPS_B * n)) / (2 * PIPS_B)
+        if tn > d - .1: break
+        p = _pitido(1900 if n % 2 else 2300, .05); s = int(tn * SR); out[s:s + len(p)] += p; n += 1
+    return norm(out, .6)
+def fx_aplausos():
+    d = 5.2; out = np.zeros(int(d * SR)); dens = lambda u: np.sin(np.pi * min(1, u)) ** .6
+    for _ in range(520):
+        u = rng.random(); s = int(u * (d - .1) * SR)
+        if rng.random() > dens(u) + .15: continue
+        m = int(.03 * SR); out[s:s + m] += bp(noise(.03), 1200, 5500) * np.exp(-np.arange(m) / SR / .006) * (.4 + rng.random() * .6)
+    return norm(lp(out, 6000), .8)
+def fx_timbre():
+    out = np.zeros(int(1.2 * SR))
+    for s0, f in [(0, 880), (.3, 660)]:
+        t = np.arange(int(.9 * SR)) / SR; x = (np.sin(2 * np.pi * f * t) + .4 * np.sin(2 * np.pi * f * 2.76 * t)) * np.exp(-t / .22)
+        s = int(s0 * SR); out[s:s + len(x)] += x[:len(out) - s]
+    return norm(out, .6)
+def fx_idea():
+    d = .5; t = tt(d); f = np.where(t < .12, 1319, 1760); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / .2)
+    return norm(x * env(len(t), .004, .1), .5)
+def fx_caja():
+    out = np.zeros(int(1.0 * SR)); n = int(.12 * SR)
+    out[:n] += lp(noise(.12), 1200) * np.exp(-np.arange(n) / SR / .04) * .8
+    s = int(.1 * SR); t = np.arange(int(.9 * SR)) / SR
+    cling = (np.sin(2 * np.pi * 2400 * t) + .6 * np.sin(2 * np.pi * 3100 * t) + .3 * np.sin(2 * np.pi * 4300 * t)) * np.exp(-t / .3)
+    out[s:s + len(cling)] += cling[:len(out) - s] * .8
+    return norm(out, .7)
+def fx_reja():
+    d = 1.6; t = tt(d); x = np.zeros_like(t)
+    for f, a in [(523, 1), (1443, .7), (2824, .5), (4655, .35), (6100, .25)]: x += a * np.sin(2 * np.pi * f * t) * np.exp(-t / (.5 if f < 2000 else .25))
+    x[:int(.01 * SR)] += hp(noise(.01), 2000) * 2
+    return norm(x, .8)
+
 FX = {k[3:]: v for k, v in globals().items() if k.startswith('fx_')}
-GAIN_FX = {'pop': .5, 'swish': .5, 'derrite': .8, 'brillo': .55, 'salto': .55, 'chapuzon': .9, 'burbujas': .55, 'emerge': 1.0,
+GAIN_FX = {'pip': .45, 'pips': .4, 'aplausos': .5, 'timbre': .5, 'idea': .5, 'caja': .7, 'reja': .8, 'pop': .5, 'swish': .5, 'derrite': .8, 'brillo': .55, 'salto': .55, 'chapuzon': .9, 'burbujas': .55, 'emerge': 1.0,
            'gruñido': .8, 'camaras': .6, 'inspira': .65, 'estornudo': 1.0, 'vuelo': .5, 'aterriza': .9, 'sirena': .55, 'tachan': .8}
 
 # ---------------- música ----------------
@@ -180,7 +223,7 @@ def main(vdir):
     for it in g['sfx']:
         x = FX[it['sfx']]() * GAIN_FX.get(it['sfx'], .7)
         s = int((T['momentos'][it['at']] + it.get('off', 0)) * SR); s = max(0, s); e = min(n, s + len(x)); fx[s:e] += x[:e - s]
-    paradas = [(T['momentos'][a], T['momentos'][b]) for a, b in g['musica']['para']] + [(T['momentos']['final'], dur + 1)]
+    paradas = [(T['momentos'][a], T['momentos'][b]) for a, b in g['musica']['para']] + [(T['momentos'][g['musica'].get('fin', 'final')], dur + 1)]
     mus = musica(dur, g['musica']['bpm'], paradas); mus = np.pad(mus, (0, n - len(mus)))
     # ducking: música baja cuando hay voz
     habla = np.zeros(n)

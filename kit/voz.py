@@ -10,6 +10,7 @@ VOCES = {  # personaje: (voz, velocidad)
     'narrador': ('em_alex', 1.0),
     'tito': ('em_santa', 1.1),
     'ramirez': ('ef_dora', 0.95),
+    'cajera': ('ef_dora', 1.12),   # misma voz que Ramírez, más rápida y alegre
 }
 SR = 24000
 

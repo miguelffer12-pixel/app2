@@ -137,6 +137,9 @@ function tito(o) {
   }
   // cuerpo (camiseta)
   s += mk('M-30 -212 Q0 -222 30 -212 L40 -160 L28 -156 L30 -118 Q0 -112 -30 -118 L-28 -156 L-40 -160 Z', C.amarillo, 7);
+  if (o.chaleco) s += mk('M-30 -212 L-8 -208 L-10 -118 Q-20 -114 -30 -118 L-28 -156 L-40 -160 Z', C.naranja, 6) +
+    mk('M30 -212 L8 -208 L10 -118 Q20 -114 30 -118 L28 -156 L40 -160 Z', C.naranja, 6) +
+    linea('M-26 -148 H-12 M12 -148 H26', 5, C.blanco);
   // brazos
   var arm = function (sx, ang, lado) {
     var a = ang * Math.PI / 180, L1 = 58, L2 = 50;
