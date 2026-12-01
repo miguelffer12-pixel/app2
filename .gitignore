@@ -1,0 +1,4 @@
+build/
+entregas/**/*.mp4
+node_modules/
+__pycache__/
