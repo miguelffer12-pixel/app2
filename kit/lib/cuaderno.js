@@ -167,8 +167,9 @@ function ramirez(o) {
   o = o || {};
   var s = '';
   // piernas
-  s += linea('M-16 -130 L-22 -4', 11) + linea('M16 -130 L22 -4', 11);
-  s += mk('M-46 -6 q20 -10 32 0 v8 h-32 Z', INK, 4) + mk('M12 -6 q20 -10 32 0 v8 h-32 Z', INK, 4);
+  var pk = o.pie || 0, fx2 = lerp(22, 118, pk), fy2 = lerp(-4, -48, pk);
+  s += linea('M-16 -130 L-22 -4', 11) + linea('M16 -130 Q' + f1(lerp(22, 70, pk)) + ' ' + f1(lerp(-70, -150, pk)) + ' ' + f1(fx2) + ' ' + f1(fy2), 11);
+  s += mk('M-46 -6 q20 -10 32 0 v8 h-32 Z', INK, 4) + at(fx2, fy2 + 2, 1, 0, mk('M-10 -6 q20 -10 32 0 v8 h-32 Z', INK, 4));
   s += mk('M-36 -150 H36 L32 -96 H-32 Z', C.marino, 7);
   // chaqueta
   s += mk('M-36 -282 Q0 -292 36 -282 L46 -150 Q0 -140 -46 -150 Z', C.marino, 7);

@@ -155,8 +155,38 @@ def fx_reja():
     x[:int(.01 * SR)] += hp(noise(.01), 2000) * 2
     return norm(x, .8)
 
+
+# ---- efectos de la calle (vídeo 03) ----
+def fx_motor(d=20.0):
+    t = tt(d); f = 150 + 40 * np.sin(2 * np.pi * .3 * t) + 30 * t / d
+    ph = np.cumsum(f) / SR
+    x = (2 * (ph % 1) - 1) * .5 + np.sin(2 * np.pi * ph * 2) * .4 + np.sin(2 * np.pi * 1200 * t * (1 + .08 * np.sin(2 * np.pi * .5 * t))) * .05
+    x = lp(x, 1800) * env(len(t), .3, min(.6, d / 4))
+    return norm(x, .6)
+def fx_ladridos():
+    d = 2.6; out = np.zeros(int(d * SR))
+    for i, (s0, f0) in enumerate([(0, 520), (.28, 430), (.55, 600), (.95, 480), (1.25, 560), (1.6, 450), (1.9, 580)]):
+        n = int(.16 * SR); t = np.arange(n) / SR; f = f0 * (1 - .35 * t / .16)
+        b = (np.sin(2 * np.pi * np.cumsum(f) / SR) + .5 * np.sin(4 * np.pi * np.cumsum(f) / SR) + .4 * bp(noise(.16), 700, 2500)) * np.exp(-t / .07)
+        s = int(s0 * SR); out[s:s + n] += b[:len(out) - s]
+    return norm(out, .7)
+def fx_chirrido():
+    d = 1.1; n = int(d * SR); t = np.arange(n) / SR
+    cen = 3200 - 1700 * t / d; x = np.zeros(n)
+    for i in range(0, n, 1024):
+        seg = noise(1024 / SR)[:min(1024, n - i)]; x[i:i + len(seg)] = bp(seg, max(300, cen[i] * .85), cen[i] * 1.15)
+    x *= (1 - t / d) ** .5 * 2
+    x[int(.95 * SR):] += 0
+    return norm(x, .8)
+def fx_esposas():
+    out = np.zeros(int(.8 * SR))
+    for s0 in (0, .2):
+        s = int(s0 * SR); n = int(.2 * SR); t = np.arange(n) / SR
+        out[s:s + n] += (hp(noise(.2), 3000) * np.exp(-t / .01) * 1.2 + np.sin(2 * np.pi * 3300 * t) * np.exp(-t / .08) + np.sin(2 * np.pi * 5100 * t) * np.exp(-t / .05) * .5)
+    return norm(out, .6)
+
 FX = {k[3:]: v for k, v in globals().items() if k.startswith('fx_')}
-GAIN_FX = {'pip': .45, 'pips': .4, 'aplausos': .5, 'timbre': .5, 'idea': .5, 'caja': .7, 'reja': .8, 'pop': .5, 'swish': .5, 'derrite': .8, 'brillo': .55, 'salto': .55, 'chapuzon': .9, 'burbujas': .55, 'emerge': 1.0,
+GAIN_FX = {'motor': .1, 'ladridos': .4, 'chirrido': .6, 'esposas': .55, 'pip': .45, 'pips': .4, 'aplausos': .5, 'timbre': .5, 'idea': .5, 'caja': .7, 'reja': .8, 'pop': .5, 'swish': .5, 'derrite': .8, 'brillo': .55, 'salto': .55, 'chapuzon': .9, 'burbujas': .55, 'emerge': 1.0,
            'gruñido': .8, 'camaras': .6, 'inspira': .65, 'estornudo': 1.0, 'vuelo': .5, 'aterriza': .9, 'sirena': .55, 'tachan': .8}
 
 # ---------------- música ----------------
@@ -221,7 +251,8 @@ def main(vdir):
         a = resample_poly(a, SR, sr); s = int(Lx['ini'] * SR); e = min(n, s + len(a)); voz[s:e] += a[:e - s]
     voz = hp(voz, 80)
     for it in g['sfx']:
-        x = FX[it['sfx']]() * GAIN_FX.get(it['sfx'], .7)
+        fn = FX[it['sfx']]
+        x = (fn(T['momentos'][it['hasta']] - T['momentos'][it['at']] - it.get('off', 0)) if 'hasta' in it else fn()) * GAIN_FX.get(it['sfx'], .7)
         s = int((T['momentos'][it['at']] + it.get('off', 0)) * SR); s = max(0, s); e = min(n, s + len(x)); fx[s:e] += x[:e - s]
     paradas = [(T['momentos'][a], T['momentos'][b]) for a, b in g['musica']['para']] + [(T['momentos'][g['musica'].get('fin', 'final')], dur + 1)]
     mus = musica(dur, g['musica']['bpm'], paradas); mus = np.pad(mus, (0, n - len(mus)))
@@ -232,9 +263,9 @@ def main(vdir):
     meter = pyln.Meter(SR)
     lv = meter.integrated_loudness(voz)
     voz *= 10 ** ((-16 - lv) / 20)
-    lm = meter.integrated_loudness(mus); mus *= 10 ** ((-26 - lm) / 20)   # base de la música
+    lm = meter.integrated_loudness(mus); mus *= 10 ** ((g['musica'].get('db', -26) - lm) / 20)   # base de la música
     mus *= 1 - suave * (1 - 10 ** (-6 / 20))                             # -6 dB más mientras se habla
-    lf = meter.integrated_loudness(fx[np.abs(fx) > 0] if np.any(fx) else fx); fx *= 10 ** ((-22 - lf) / 20)
+    lf = meter.integrated_loudness(fx[np.abs(fx) > 0] if np.any(fx) else fx); fx *= 10 ** ((g['musica'].get('fxdb', -22) - lf) / 20)
     fondo = mus + fx
     # comprobar margen voz/fondo en los tramos con voz
     idx = habla > 0

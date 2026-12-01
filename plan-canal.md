@@ -71,6 +71,7 @@ Personajes de un solo vídeo: se reutiliza una de estas voces cambiando la veloc
 - Zoom: con la cámara a 1,0 los personajes se ven diminutos en el móvil. Usa 1,3–1,8 en primeros planos y no bajes de 1,0.
 - Cada vídeo termina con un remate visual distinto que paga algo del principio (vídeo 1: «PROHIBIDO TITO»; vídeo 2: «VUELVO EN 5 DÍAS»).
 - Antes de renderizar: hoja de contactos y 3–4 fotogramas a tamaño real. El render completo tarda unos 3,5 minutos.
+- Si el margen voz/fondo del audio sale < 10 dB, bajar `db` (música) y `fxdb` (efectos) en `musica` del `guion.js`.
 - Reutilizar un personaje o decorado: está en `kit/lib/` (cuaderno.js y super.js).
 
 ## 8. Cola de ideas
@@ -79,7 +80,7 @@ Personajes de un solo vídeo: se reutiliza una de estas voces cambiando la veloc
 |---|---|---|---|
 | 1 | La fuente del zoo | Zoo | Hecho (01/12/2026) |
 | 2 | El cajero del súper (la cajera se va 5 min y Tito cobra por ella) | Supermercado | Hecho (01/12/2026) |
-| 3 | El patinete eléctrico que no frena (por toda la Gran Vía) | Centro | Idea |
+| 3 | Patinete sin freno (por la Gran Vía) | Centro | Hecho (01/12/2026) |
 | 4 | La siesta en el escaparate de la tienda de colchones | Tienda | Idea |
 | 5 | El globo de la fiesta del pueblo (se eleva atado a 200 globos) | Fiestas | Idea |
 | 6 | Turista por un día (se cuela en un autobús turístico y acaba de guía) | Bus turístico | Idea |
